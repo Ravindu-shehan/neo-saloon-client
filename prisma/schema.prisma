@@ -76,17 +76,34 @@ model Media{
   
 } 
 
-enum OrderStatus {
+enum OrderDeliveryStatus {
   pending
   delivered
-  canselled
+  cancelled
   returned
 }
 
 model Order{
   id Int @id @default(autoincrement())
   date DateTime @default(now())
-  diliveredStatus String @default("pending") //pending, delivered, cancelled
+  diliveredStatus OrderDeliveryStatus @default(pending) //pending, delivered, cancelled
   placedByUserId String
   placedBy User @relation(fields: [placedByUserId], references: [id])
+}
+
+enum PaymentStatus {
+  pending
+  completed
+  failed
+}
+
+model Payment{
+  id String @id @default(uuid())
+  number Int @unique @default(autoincrement())
+  amount Decimal
+  status PaymentStatus@default(pending) //pending, completed, failed
+  paidByUserId String?
+  reviewedByUserId String?
+
+
 }
