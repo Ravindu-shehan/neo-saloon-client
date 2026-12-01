@@ -26,6 +26,7 @@ model User{
   lastLogin DateTime? @default(now())
   privileges String[] @default(["read"]) //create_product, update_product, delete_product, read_product, create_user, update_user, delete_user, read_user
   profileImage String @default("/images/default-profile.png")
+  orders Order[]
 
 
 }
@@ -74,3 +75,11 @@ model Media{
 
   
 } 
+
+model Order{
+  id Int @id @default(autoincrement())
+  date DateTime @default(now())
+  diliveredStatus String @default("pending") //pending, delivered, cancelled
+  placedByUserId String
+  placedBy User @relation(fields: [placedByUserId], references: [id])
+}
