@@ -76,6 +76,13 @@ model Media{
   
 } 
 
+enum OrderStatus {
+  pending
+  delivered
+  canselled
+  returned
+}
+
 model Order{
   id Int @id @default(autoincrement())
   date DateTime @default(now())
