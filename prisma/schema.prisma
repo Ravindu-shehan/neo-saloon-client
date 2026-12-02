@@ -27,6 +27,8 @@ model User{
   privileges String[] @default(["read"]) //create_product, update_product, delete_product, read_product, create_user, update_user, delete_user, read_user
   profileImage String @default("/images/default-profile.png")
   orders Order[]
+  paymentsMade Payment[] @relation("PaymentPaidBy")
+  paymentSReviewed Payment[] @relation("PaymentReviewedBy")
 
 
 }
@@ -56,6 +58,8 @@ model Product{
  
 }
 
+
+
 enum MediaType {
   image
   video
@@ -68,10 +72,14 @@ model Media{
   id String @id @default(uuid())
   url String
   type MediaType
-  productId String
-  product Product @relation(fields: [productId], references: [id])
+  productId String?
+  product Product? @relation(fields: [productId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime? @updatedAt
+  serviceId String?
+  service Service? @relation(fields : [serviceId], references: [id])
+  varientId String? @unique
+  varient Varient? @relation(fields: [varientId], references: [id])
 
   
 } 
@@ -89,6 +97,35 @@ model Order{
   diliveredStatus OrderDeliveryStatus @default(pending) //pending, delivered, cancelled
   placedByUserId String
   placedBy User @relation(fields: [placedByUserId], references: [id])
+
+  payments Payment?
+  totalAmount Decimal //Derived Attribute 
+
+  orderItems OrderItem[]
+  notes String?
+
+  orderTotalAdjustments OrderTotalAdjustment[]
+}
+
+model OrderItem {
+  id String @id @default(uuid())
+  orderId Int
+  productId String
+  name String
+  price Decimal
+  compareAt Decimal?
+  quantity Int
+
+  order Order @relation(fields: [orderId], references: [id])
+}
+
+model OrderTotalAdjustment {
+  id String @id @default(uuid())
+  orderId Int
+  description String
+  amount Decimal
+
+  order Order @relation(fields: [orderId], references: [id])
 }
 
 enum PaymentStatus {
@@ -97,13 +134,72 @@ enum PaymentStatus {
   failed
 }
 
+enum PaymentMethod {
+  card
+  bank_transfer
+  cash_on_delivery
+  cash
+}
+
 model Payment{
   id String @id @default(uuid())
   number Int @unique @default(autoincrement())
   amount Decimal
-  status PaymentStatus@default(pending) //pending, completed, failed
+  orderId Int? @unique
+  reference String? @unique
+  
+  status PaymentStatus @default(pending) //pending, completed, failed
   paidByUserId String?
   reviewedByUserId String?
 
+  method PaymentMethod @default(card)
+  fee Decimal @default(0.00)
+  createdAt DateTime @default(now())
+  receivedAt DateTime?
+
+  order Order? @relation(fields: [orderId], references: [id])
+  paidBy User? @relation("PaymentPaidBy", fields: [paidByUserId], references: [id])
+  reviewedBy User? @relation("PaymentReviewedBy", fields: [reviewedByUserId], references: [id])
+
+}
+
+enum ServiceCategory {
+  hair
+  nails
+  massage
+  male
+  female
+}
+
+enum ServiceStatus {
+  active
+  inactive
+  discontinued
+}
+
+model Service {
+  id String @id @default(uuid())
+  name String
+  description String
+  price Decimal
+  estimatedTimeInMinutes Int
+  category ServiceCategory[]
+  varient Varient[]
+  status ServiceStatus @default (active)
+  priorConsultationRequired Boolean @default(false)
+  media Media[]
+}
+
+model Varient {
+  id String @id @default(uuid())
+  name String
+  media Media[]
+  price Decimal
+  serviceId String
+  service Service @relation(fields: [serviceId], references: [id])
+}
+
+model Appointment {
+  id String @id @default(uuid())
 
 }
