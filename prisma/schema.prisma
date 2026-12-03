@@ -29,6 +29,10 @@ model User{
   orders Order[]
   paymentsMade Payment[] @relation("PaymentPaidBy")
   paymentSReviewed Payment[] @relation("PaymentReviewedBy")
+  appoinmentsPlaced Appointment[] @relation("AppoinmentPlacedBy")
+  appoinmentsAssigned Appointment[] @relation("AppoinmentAssignedTo")
+  appoinmentsDone Appointment[] @relation("AppoinmentDoneBy")
+
 
 
 }
@@ -75,11 +79,10 @@ model Media{
   type MediaType
   productId String?
   product Product? @relation(fields: [productId], references: [id])
-  createdAt DateTime @default(now())
-  updatedAt DateTime? @updatedAt
+  
   serviceId String?
   service Service? @relation(fields : [serviceId], references: [id])
-  varientId String? @unique
+  varientId String? 
   varient Varient? @relation(fields: [varientId], references: [id])
 
   
@@ -173,6 +176,7 @@ enum ServiceCategory {
   massage
   male
   female
+  wedding
 }
 
 enum ServiceStatus {
@@ -197,6 +201,7 @@ model Service {
 model Varient {
   id String @id @default(uuid())
   name String
+  priorConsultationRequired Boolean @default(false)
   media Media[]
   price Decimal
   serviceId String
@@ -222,6 +227,10 @@ model Appointment {
 
   appointmentTotalAdjustments AppointmentTotalAdjustment[]
 
+  placedBy User @relation("AppoinmentPlacedBy", fields: [placeByUserId], references: [id])
+  assignedTo User @relation("AppoinmentAssignedTo", fields: [assignedToUserId], references: [id])
+  doneBy User? @relation("AppoinmentDoneBy", fields: [doneByUserId], references: [id])
+
 }
 
 model AppointmentTotalAdjustment {
@@ -234,5 +243,6 @@ model AppointmentTotalAdjustment {
 }
 
 model AppointmentService {
+  id String @id @default(uuid())
   
 }
