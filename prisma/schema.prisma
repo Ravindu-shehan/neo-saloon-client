@@ -20,6 +20,7 @@ model User{
   firstName String
   lastName String
   password String
+  
   role String @default("customer")
   status String @default("active") //activated, deactivated, suspended
   createdAt DateTime @default(now())
@@ -32,6 +33,11 @@ model User{
   appoinmentsPlaced Appointment[] @relation("AppoinmentPlacedBy")
   appoinmentsAssigned Appointment[] @relation("AppoinmentAssignedTo")
   appoinmentsDone Appointment[] @relation("AppoinmentDoneBy")
+
+  approvedLeaves Leave[] @relation("LeaveApprovedBy")
+  leaves Leave[] @relation("LeaveUser")
+
+  
 
 
 
@@ -261,4 +267,32 @@ model AppointmentService {
 
   appointment Appointment @relation(fields: [appointmentId], references: [id])
   
+}
+
+enum LeaveStatus {
+  pending
+  approved
+  rejected
+  cancelled
+}
+
+model Leave {
+  id String @id @default(uuid())
+  userId String
+  approvedByUserId String?
+  startDate DateTime
+  endDate DateTime
+  reason String
+  status LeaveStatus @default(pending)
+
+  approver User? @relation("LeaveApprovedBy", fields: [approvedByUserId], references: [id])
+  user User @relation("LeaveUser", fields: [userId], references: [id])
+
+  
+}
+
+model Holiday {
+  id String @id @default(uuid())
+  name String
+  date DateTime
 }
