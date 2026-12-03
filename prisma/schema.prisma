@@ -54,6 +54,7 @@ model Product{
   brand String?
   model String?
   media Media[]
+  orderItems OrderItem[]
 
  
 }
@@ -117,6 +118,7 @@ model OrderItem {
   quantity Int
 
   order Order @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
 }
 
 model OrderTotalAdjustment {
@@ -146,7 +148,8 @@ model Payment{
   number Int @unique @default(autoincrement())
   amount Decimal
   orderId Int? @unique
-  reference String? @unique
+  appointmentId Int? @unique
+  reference String? @unique @default(uuid())
   
   status PaymentStatus @default(pending) //pending, completed, failed
   paidByUserId String?
@@ -158,6 +161,7 @@ model Payment{
   receivedAt DateTime?
 
   order Order? @relation(fields: [orderId], references: [id])
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
   paidBy User? @relation("PaymentPaidBy", fields: [paidByUserId], references: [id])
   reviewedBy User? @relation("PaymentReviewedBy", fields: [reviewedByUserId], references: [id])
 
@@ -200,6 +204,35 @@ model Varient {
 }
 
 model Appointment {
-  id String @id @default(uuid())
+  id Int @id @default(autoincrement())
+  placedOn DateTime @default(now())
 
+  paymentId String? @unique
+
+  placeByUserId String
+  assignedToUserId String
+  doneByUserId String?
+
+  startTime DateTime
+  endTime DateTime
+  totalAmount Decimal
+  notes String?
+  
+  payment Payment? 
+
+  appointmentTotalAdjustments AppointmentTotalAdjustment[]
+
+}
+
+model AppointmentTotalAdjustment {
+  id String @id @default(uuid())
+  appointmentId Int
+  description String
+  totalAmount Decimal 
+
+  appointment Appointment @relation(fields : [appointmentId], references: [id])
+}
+
+model AppointmentService {
+  
 }
