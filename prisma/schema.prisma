@@ -208,9 +208,17 @@ model Varient {
   service Service @relation(fields: [serviceId], references: [id])
 }
 
+enum AppointmentStatus {
+  pending
+  cancelled
+  completed
+  no_show
+}
+
 model Appointment {
   id Int @id @default(autoincrement())
   placedOn DateTime @default(now())
+  status AppointmentStatus @default(pending) //pending, cancelled, completed, no_show
 
   paymentId String? @unique
 
@@ -230,6 +238,7 @@ model Appointment {
   placedBy User @relation("AppoinmentPlacedBy", fields: [placeByUserId], references: [id])
   assignedTo User @relation("AppoinmentAssignedTo", fields: [assignedToUserId], references: [id])
   doneBy User? @relation("AppoinmentDoneBy", fields: [doneByUserId], references: [id])
+  appointmentServices AppointmentService[]
 
 }
 
@@ -244,5 +253,12 @@ model AppointmentTotalAdjustment {
 
 model AppointmentService {
   id String @id @default(uuid())
+  serviceId String
+  appointmentId Int
+
+  price Int
+  name String  
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
   
 }
