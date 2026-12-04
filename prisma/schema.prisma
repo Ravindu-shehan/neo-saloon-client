@@ -36,6 +36,9 @@ model User{
 
   approvedLeaves Leave[] @relation("LeaveApprovedBy")
   leaves Leave[] @relation("LeaveUser")
+  otp emailOTP[]
+  cart Cart?
+  
 
   
 
@@ -295,4 +298,51 @@ model Holiday {
   id String @id @default(uuid())
   name String
   date DateTime
+}
+
+enum OTPType {
+  forget_password
+  email_verification
+  order_confirmation
+}
+
+model emailOTP {
+  id String @id @default(uuid())
+  userId String
+  email String
+  otp String
+  isUsed Boolean @default(false)
+  expiresAt DateTime
+  type OTPType
+  user User @relation (fields: [userId], references: [id])
+}
+
+model Cart{
+  id String @id @default(uuid())
+  userId String? @unique
+  updatedAt DateTime @updatedAt
+  
+  placedByUserId String
+  user User? @relation(fields: [userId], references: [id])
+
+  
+  totalAmount Decimal //Derived Attribute 
+
+  cartItems CartItem[]
+  notes String?
+  
+ 
+}
+
+model CartItem {
+  id String @id @default(uuid())
+  cartId String
+  productId String
+  name String
+  price Decimal
+  compareAt Decimal?
+  quantity Int
+
+  cart Cart @relation(fields: [cartId], references: [id])
+  
 }
