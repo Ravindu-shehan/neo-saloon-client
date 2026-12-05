@@ -113,6 +113,7 @@ model Order{
   addressLine2 String
   city String
   postalCode String
+  phoneNumber Int
   diliveredStatus OrderDeliveryStatus @default(pending) //pending, delivered, cancelled
   placedByUserId String?
   placedBy User? @relation(fields: [placedByUserId], references: [id])
