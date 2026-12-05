@@ -108,8 +108,8 @@ model Order{
   id Int @id @default(autoincrement())
   date DateTime @default(now())
   diliveredStatus OrderDeliveryStatus @default(pending) //pending, delivered, cancelled
-  placedByUserId String
-  placedBy User @relation(fields: [placedByUserId], references: [id])
+  placedByUserId String?
+  placedBy User? @relation(fields: [placedByUserId], references: [id])
 
   payments Payment?
   totalAmount Decimal //Derived Attribute 
