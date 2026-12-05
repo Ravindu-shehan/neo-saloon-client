@@ -107,6 +107,12 @@ enum OrderDeliveryStatus {
 model Order{
   id Int @id @default(autoincrement())
   date DateTime @default(now())
+
+  customerName String
+  addressLine1 String
+  addressLine2 String
+  city String
+  postalCode String
   diliveredStatus OrderDeliveryStatus @default(pending) //pending, delivered, cancelled
   placedByUserId String?
   placedBy User? @relation(fields: [placedByUserId], references: [id])
