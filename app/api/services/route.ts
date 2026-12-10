@@ -1,7 +1,7 @@
 import { createService } from "@/controllers/services/createService"
 import deleteService from "@/controllers/services/deleteService"
 import { editService } from "@/controllers/services/editService"
-import { retrieveServices } from "@/controllers/services/retrieveServices"
+import { retrieveServices } from "@/controllers/services/retrieveService"
 import ServiceCreationRequestSchema from "@/types/dto/serviceCreationRequest"
 import ServiceUpdateRequestSchema from "@/types/dto/serviceUpdateRequest"
 import { getUser, isPrivileged } from "@/utils/authentication"
