@@ -72,6 +72,13 @@ model Product{
  
 }
 
+model ProductMediaRecord{
+  id String @id @default(uuid())
+  productId String
+  mediaId String
+  index Int
+}
+
 
 
 enum MediaType {
