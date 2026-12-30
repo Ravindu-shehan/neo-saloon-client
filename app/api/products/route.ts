@@ -122,11 +122,7 @@ export async function POST(request: NextRequest) {
                 compareAt : parseBody.compareAt,
                 brand : parseBody.brand,
                 model : parseBody.model,
-                media: {
-                      create : parseBody.media?.filter(
-                          (media): media is NonNullable<typeof media> => media !== undefined
-                      )
-               }
+                
                 
             }
         }
