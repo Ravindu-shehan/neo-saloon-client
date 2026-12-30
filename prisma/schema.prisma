@@ -68,6 +68,7 @@ model Product{
   model String?
   media Media[]
   orderItems OrderItem[]
+  mediaRecords ProductMediaRecord[]
 
  
 }
@@ -77,6 +78,8 @@ model ProductMediaRecord{
   productId String
   mediaId String
   index Int
+  product Product @relation(fields : [productId], references: [id])
+  media Media @relation(fields : [mediaId], references: [id])
 }
 
 
@@ -103,7 +106,7 @@ model Media{
   type MediaType
   productId String?
   product Product? @relation(fields: [productId], references: [id])
-  
+  mediaRecords ProductMediaRecord[]
   serviceId String?
   service Service? @relation(fields : [serviceId], references: [id])
   varientId String? 
